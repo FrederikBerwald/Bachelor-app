@@ -11,19 +11,24 @@ import {
 import { Picker } from "@react-native-picker/picker";
 import { setUncategorizedCount } from "../utils/globalState";
 
-// Utility to assign unique IDs
+// Utility to assign unique IDs to expenses (for tracking and updating them)
 const generateId = (prefix = "row", index) => `${prefix}-${index}`;
 
+// PigCategorise screen lets the user assign categories to uncategorized expenses.
+// It loads uncategorized expenses from localStorage, allows category selection, and updates localStorage.
 const PigCategorise = ({ navigation }) => {
+  // State for selected categories and uncategorized expenses
   const [selectedCategories, setSelectedCategories] = useState({});
   const [expenses, setExpenses] = useState([]);
 
+  // On mount, load uncategorized expenses from localStorage
   useEffect(() => {
     const loadExpenses = () => {
       try {
         const storedExpenses =
           JSON.parse(localStorage.getItem("expenses")) || [];
 
+        // Only keep expenses that are not yet categorized
         const uncategorized = storedExpenses
           .map((row, index) => ({
             ...row,
@@ -43,6 +48,7 @@ const PigCategorise = ({ navigation }) => {
     loadExpenses();
   }, []);
 
+  // List of available categories
   const categories = [
     "Food",
     "Transport",
@@ -56,12 +62,15 @@ const PigCategorise = ({ navigation }) => {
     "Other",
   ];
 
+  // When user confirms, update categories in localStorage
   const handleConfirm = () => {
+    // Update each expense with selected category
     const updatedExpenses = expenses.map((expense) => ({
       ...expense,
       category: selectedCategories[expense.id] || expense.category,
     }));
 
+    // Merge updated expenses back into all stored expenses
     const storedExpenses = JSON.parse(localStorage.getItem("expenses")) || [];
 
     const mergedExpenses = storedExpenses.map((storedExpense, index) => {
@@ -70,8 +79,10 @@ const PigCategorise = ({ navigation }) => {
       return updatedExpense || storedExpense;
     });
 
+    // Save merged expenses to localStorage
     localStorage.setItem("expenses", JSON.stringify(mergedExpenses));
 
+    // Update state and global uncategorized count
     const remainingUncategorized = updatedExpenses.filter(
       (row) =>
         row.date?.trim() &&
@@ -89,6 +100,7 @@ const PigCategorise = ({ navigation }) => {
     );
   };
 
+  // Render a single expense row with a category picker
   const renderExpense = ({ item }) => {
     const isCategorised = !!selectedCategories[item.id];
 
@@ -125,6 +137,7 @@ const PigCategorise = ({ navigation }) => {
     );
   };
 
+  // The UI includes a header, instructions, a list of uncategorized expenses, and a confirm button.
   return (
     <View style={styles.container}>
       <View style={styles.header}>

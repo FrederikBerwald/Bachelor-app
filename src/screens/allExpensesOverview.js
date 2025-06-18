@@ -12,11 +12,15 @@ import {
 import { useNavigation } from "@react-navigation/native";
 import ExpensesNavigation from "../components/expensesNavigation";
 
+// AllExpensesOverviewScreen displays a summary of all expenses and the user's total budget.
+// It loads expenses and budget from localStorage, sorts expenses by date, and shows a progress bar.
 const AllExpensesOverviewScreen = () => {
+  // State for expenses and total budget
   const [expenses, setExpenses] = useState([]);
   const [totalBudget, setTotalBudget] = useState(10000); // Default budget
   const navigation = useNavigation();
 
+  // On mount, load totalBudget from localStorage (if available)
   useEffect(() => {
     const storedBudget = localStorage.getItem("totalBudget"); // Retrieve totalBudget
     if (storedBudget) {
@@ -24,8 +28,8 @@ const AllExpensesOverviewScreen = () => {
     }
   }, []);
 
+  // On mount, load expenses and budget from localStorage, sort expenses by date
   useEffect(() => {
-    // Fetch expenses and budget from localStorage on mount
     const fetchExpensesAndBudget = () => {
       try {
         const data = localStorage.getItem("expenses");
@@ -43,7 +47,7 @@ const AllExpensesOverviewScreen = () => {
             return dateB - dateA; // Sort descending
           });
 
-          setExpenses(sorted);
+          setExpenses(sorted); // Save sorted expenses to state
         }
 
         if (storedBudget) {
@@ -57,27 +61,29 @@ const AllExpensesOverviewScreen = () => {
     fetchExpensesAndBudget();
   }, []);
 
+  // Whenever totalBudget changes, save it to localStorage
   useEffect(() => {
-    // Save totalBudget to localStorage whenever it changes
     localStorage.setItem("totalBudget", totalBudget);
   }, [totalBudget]);
 
-  const totalSpent = expenses.reduce((sum, e) => sum + parseFloat(e.amount), 0); // Calculate total spent
+  // Calculate total spent by summing all expense amounts
+  const totalSpent = expenses.reduce((sum, e) => sum + parseFloat(e.amount), 0);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
+      {/* Piggy image for visual feedback */}
       <Image
         source={require("../../assets/Pig/front_smile.png")}
         style={styles.piggyImage}
       />
 
-      {/* Title and Subtitle */}
+      {/* Title and subtitle showing budget info */}
       <Text style={styles.title}>Overview</Text>
       <Text style={styles.subtitle}>
         You spent {totalSpent.toFixed(2)} kr. out of {totalBudget} kr.
       </Text>
 
-      {/* Progress Bar for Shown Expenses */}
+      {/* Progress bar visualizing budget usage */}
       <View style={styles.progressBarContainer}>
         <View
           style={[
@@ -90,10 +96,10 @@ const AllExpensesOverviewScreen = () => {
         {((totalSpent / totalBudget) * 100).toFixed(1)}% of your budget spent
       </Text>
 
-      {/* Navigation Component */}
+      {/* Navigation for switching between expense screens */}
       <ExpensesNavigation activeScreen="AllExpensesOverview" />
 
-      {/* Expenses list */}
+      {/* List of all expenses, sorted by date */}
       <View style={styles.expensesListContainer}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -117,8 +123,9 @@ const AllExpensesOverviewScreen = () => {
   );
 };
 
+// Helper to format date (currently just returns dd-mm string)
 const formatDate = (dateString) => {
-  return dateString; // Assuming the date is already in dd-mm format
+  return dateString;
 };
 
 const styles = StyleSheet.create({

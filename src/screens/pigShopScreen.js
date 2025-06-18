@@ -3,7 +3,8 @@ import { View, StyleSheet, Text, TouchableOpacity, Image } from "react-native";
 import NavigationButtons from "../components/NavigationButtons";
 import Popup from "../components/popup";
 
-// Reusable ItemBox component
+// ItemBox is a reusable component for displaying an item in the shop.
+// It shows an icon and label, and calls onPress when clicked.
 const ItemBox = ({ label, onPress, icon }) => (
   <TouchableOpacity
     style={styles.itemsBox}
@@ -14,17 +15,22 @@ const ItemBox = ({ label, onPress, icon }) => (
   </TouchableOpacity>
 );
 
+// PigShopScreen displays a shop where the user can buy items for their pig using BaconBucks.
+// Clicking an item opens a popup with more information about the item.
 const PigShopScreen = () => {
+  // State for modal visibility and selected item
   const [modalVisible, setModalVisible] = useState(false);
   const [selectedLabel, setSelectedLabel] = useState("");
   const [selectedIcon, setSelectedIcon] = useState(null);
 
+  // Handle clicking an item: show popup with item details
   const handleItemPress = (label, icon) => {
     setSelectedLabel(label);
     setSelectedIcon(icon || null);
     setModalVisible(true);
   };
 
+  // The UI includes navigation, a welcome message, a list of items, and a popup for item details.
   return (
     <View style={styles.container}>
       <NavigationButtons currentScreen="PigShopScreen" />
@@ -41,6 +47,7 @@ const PigShopScreen = () => {
           icon={require("../../assets/Pig/pigHat.png")}
         />
       </View>
+      {/* Popup modal for showing item details */}
       <Popup
         modalVisible={modalVisible}
         setModalVisible={setModalVisible}

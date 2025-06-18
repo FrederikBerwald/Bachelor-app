@@ -2,11 +2,15 @@ import React from "react";
 import { Text, View, StyleSheet, TouchableOpacity, Image } from "react-native";
 import NextButtonWithDots from "../components/NextButtonWithDots";
 
+// MitidScreen is the first screen in the onboarding flow.
+// It introduces the app and provides a button to proceed to the next screen.
 const MitidScreen = ({ navigation }) => {
+  // The return statement defines the UI for this screen.
+  // It includes an icon, a title, a description, and a navigation button.
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        {/* Icon and Title */}
+        {/* Piggy bank icon and title */}
         <Image
           style={styles.icon}
           source={require("../../assets/Pig/front_smile_transparent.png")}
@@ -14,8 +18,7 @@ const MitidScreen = ({ navigation }) => {
         <Text style={styles.title}>
           The Piggy <Text style={styles.highlight}>Bank</Text>
         </Text>
-
-        {/* Description */}
+        {/* Main description and sub-description for the app */}
         <Text style={styles.description}>
           Enter the financial world of the piggy bank.
         </Text>
@@ -24,6 +27,7 @@ const MitidScreen = ({ navigation }) => {
           gamification you can manage and improve your finances.
         </Text>
       </View>
+      {/* NextButtonWithDots is a custom component for navigation and progress dots. */}
       <NextButtonWithDots
         navigation={navigation}
         nextScreen="choosePigScreen"

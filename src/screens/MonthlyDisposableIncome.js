@@ -10,12 +10,15 @@ import {
 } from "react-native";
 import NextButtonWithDots from "../components/NextButtonWithDots";
 
+// DisposableIncome screen lets the user review and edit their monthly income and fixed expenses.
+// It calculates disposable income and saves all data to localStorage for use in budgeting.
 const DisposableIncome = ({ navigation }) => {
+  // State for income and fixed expenses
   const [incomeItems, setIncomeItems] = useState([]);
   const [fixedExpenses, setFixedExpenses] = useState([]);
 
+  // On mount, load income and expenses from localStorage (or use defaults)
   useEffect(() => {
-    // Load data from localStorage on mount
     const loadData = () => {
       const savedIncome = localStorage.getItem("incomeItems");
       const savedExpenses = localStorage.getItem("fixedExpenses");
@@ -43,72 +46,83 @@ const DisposableIncome = ({ navigation }) => {
     loadData();
   }, []);
 
+  // Save incomeItems to localStorage whenever it changes
   useEffect(() => {
-    // Save incomeItems to localStorage whenever it changes
     localStorage.setItem("incomeItems", JSON.stringify(incomeItems));
   }, [incomeItems]);
 
+  // Save fixedExpenses to localStorage whenever it changes
   useEffect(() => {
-    // Save fixedExpenses to localStorage whenever it changes
     localStorage.setItem("fixedExpenses", JSON.stringify(fixedExpenses));
   }, [fixedExpenses]);
 
+  // Handle changes to income item fields
   const handleIncomeChange = (index, field, value) => {
     const updated = [...incomeItems];
     updated[index][field] = field === "amount" ? parseInt(value) || 0 : value;
     setIncomeItems(updated);
   };
 
+  // Handle changes to expense item fields
   const handleExpenseChange = (index, field, value) => {
     const updated = [...fixedExpenses];
     updated[index][field] = field === "amount" ? parseInt(value) || 0 : value;
     setFixedExpenses(updated);
   };
 
+  // Add a new income row
   const addIncome = () => {
     setIncomeItems([...incomeItems, { name: "", amount: 0 }]);
   };
 
+  // Add a new expense row
   const addExpense = () => {
     setFixedExpenses([...fixedExpenses, { name: "", amount: 0 }]);
   };
 
+  // Remove an income row
   const removeIncome = (index) => {
     const updated = [...incomeItems];
     updated.splice(index, 1);
     setIncomeItems(updated);
   };
 
+  // Remove an expense row
   const removeExpense = (index) => {
     const updated = [...fixedExpenses];
     updated.splice(index, 1);
     setFixedExpenses(updated);
   };
 
+  // Calculate totals
   const totalIncome = incomeItems.reduce((sum, item) => sum + item.amount, 0);
   const totalFixed = fixedExpenses.reduce((sum, item) => sum + item.amount, 0);
   const disposableIncome = totalIncome - totalFixed;
 
+  // Whenever totals change, save disposable income and totalBudget to localStorage
   useEffect(() => {
     const disposableIncome = totalIncome - totalFixed; // Calculate disposable income
     localStorage.setItem("disposableIncome", disposableIncome.toString());
     localStorage.setItem("totalBudget", disposableIncome.toString()); // Save as totalBudget
-  }, [totalIncome, totalFixed]); // Update whenever income or expenses change
+  }, [totalIncome, totalFixed]);
 
   return (
     <View style={styles.wrapper}>
       <ScrollView contentContainerStyle={styles.container}>
+        {/* Piggy image for visual feedback */}
         <Image
           source={require("../../assets/Pig/front_smile.png")}
           style={styles.piggy}
         />
 
+        {/* Instructions for the user */}
         <Text style={styles.message}>
           We have located your monthly income {""}
           and fixed expenses. Please correct {""}
           them if they are wrong.
         </Text>
 
+        {/* Income section: editable list of income sources */}
         <View style={styles.sectionGreen}>
           <Text style={styles.sectionTitle}>Income</Text>
           {incomeItems.map((item, index) => (
@@ -136,6 +150,7 @@ const DisposableIncome = ({ navigation }) => {
           </TouchableOpacity>
         </View>
 
+        {/* Fixed expenses section: editable list of expenses */}
         <View style={styles.sectionRed}>
           <Text style={styles.sectionTitle}>Fixed expenses</Text>
           {fixedExpenses.map((item, index) => (
@@ -165,6 +180,7 @@ const DisposableIncome = ({ navigation }) => {
           </TouchableOpacity>
         </View>
 
+        {/* Display calculated disposable income */}
         <Text style={styles.summaryText}>
           Through calculations we can see that {""}
           your average monthly disposable income is as {""}
@@ -177,6 +193,7 @@ const DisposableIncome = ({ navigation }) => {
         />
       </ScrollView>
 
+      {/* Navigation button to next screen */}
       <NextButtonWithDots
         navigation={navigation}
         nextScreen="PigScreen"

@@ -16,8 +16,10 @@ import {
   subscribeToUncategorizedCount,
 } from "../utils/globalState";
 
+// DonutChart displays a circular progress chart showing a portion of the total.
+// It uses ProgressChart from react-native-chart-kit.
 const DonutChart = ({ percentage, total }) => {
-  const remaining = total / 4; // Calculate remaining amount
+  const remaining = total / 4; // Calculate remaining amount (example logic)
   const data = {
     data: [remaining / total], // Calculate remaining percentage
   };
@@ -25,6 +27,7 @@ const DonutChart = ({ percentage, total }) => {
   return (
     <View style={styles.donutChartContainer}>
       <View style={styles.donutChartWrapper}>
+        {/* ProgressChart displays the donut visualization */}
         <ProgressChart
           data={data}
           width={200}
@@ -40,17 +43,19 @@ const DonutChart = ({ percentage, total }) => {
         />
       </View>
       <View style={styles.donutChartTextContainer}>
+        {/* Show remaining and total values in the center of the donut */}
         <Text style={styles.donutChartPercentage}>{remaining}</Text>{" "}
-        {/* Display remaining amount */}
         <View style={styles.donutChartDivider} />
         <Text style={styles.donutChartTotal}>{total}</Text>{" "}
-        {/* Display total */}
       </View>
     </View>
   );
 };
 
+// ProgressBar displays a horizontal bar showing pig happiness.
+// The color changes based on the happiness value.
 const ProgressBar = ({ PigHappiness }) => {
+  // Choose colors for the gradient based on happiness value.
   const getDynamicColors = () => {
     if (PigHappiness < 25) {
       return ["#E97171", "#E97171"];
@@ -64,6 +69,7 @@ const ProgressBar = ({ PigHappiness }) => {
   return (
     <View style={styles.progressBarContainer}>
       <View style={styles.progressBarBackground}>
+        {/* LinearGradient shows the colored fill of the progress bar */}
         <LinearGradient
           colors={getDynamicColors()}
           start={{ x: 0, y: 0 }}
@@ -92,6 +98,8 @@ const ProgressBar = ({ PigHappiness }) => {
   );
 };
 
+// PigScreen is the main screen showing the pig's status, happiness, and navigation.
+// It reacts to uncategorized expenses and animates the pig if there are any.
 const PigScreen = () => {
   const navigation = useNavigation();
   const [PigHappiness, setPigHappiness] = useState(100); // Track happiness
@@ -100,14 +108,15 @@ const PigScreen = () => {
   const [totalBudget, setTotalBudget] = useState(0); // Track totalBudget
   const animation = useRef(new Animated.Value(1)).current; // Initialize animation value
 
+  // On mount, load the total budget from localStorage.
   useEffect(() => {
-    // Retrieve totalBudget from localStorage
     const storedBudget = localStorage.getItem("totalBudget");
     if (storedBudget) {
       setTotalBudget(parseFloat(storedBudget));
     }
   }, []);
 
+  // Subscribe to changes in uncategorized expenses and update happiness accordingly.
   useEffect(() => {
     const updateHappiness = (count) => {
       const newHappiness = Math.max(0, 100 - count * 10);
@@ -126,6 +135,7 @@ const PigScreen = () => {
     return unsubscribe;
   }, []);
 
+  // If there are uncategorized expenses, start a pulsating animation on the click icon.
   useEffect(() => {
     if (hasUncategorizedExpenses) {
       const startPulsating = () => {
@@ -149,6 +159,7 @@ const PigScreen = () => {
     }
   }, [animation, hasUncategorizedExpenses]);
 
+  // Determine the pig's message and icon based on happiness value.
   let pigMessage = "";
   let pigIcon = "";
   let clickIcon = require("../../assets/Pig/click_transparent.png");
@@ -166,10 +177,12 @@ const PigScreen = () => {
     pigIcon = require("../../assets/Pig/side_happy_transparent.png");
   }
 
+  // When the pig is clicked, navigate to the PigCategorise screen.
   const handlePigClick = () => {
     navigation.navigate("PigCategorise"); // Navigate to categorization screen
   };
 
+  // The UI includes navigation, happiness meter, pig icon, and donut chart.
   return (
     <View style={styles.container}>
       <NavigationButtons currentScreen="PigScreen" />
@@ -181,9 +194,10 @@ const PigScreen = () => {
         <Text style={styles.speechBubbleText}>{pigMessage}</Text>
         <View style={styles.speechBubbleTail} />
       </View>
-      {hasUncategorizedExpenses && ( // Conditionally render clickIcon
+      {hasUncategorizedExpenses && (
+        // Show a pulsating click icon if there are uncategorized expenses
         <Animated.Image
-          style={[styles.clickIcon, { transform: [{ scale: animation }] }]} // Apply animation
+          style={[styles.clickIcon, { transform: [{ scale: animation }] }]}
           source={clickIcon}
         />
       )}
@@ -191,8 +205,7 @@ const PigScreen = () => {
         <Image style={styles.pigIcon} source={pigIcon} />
       </TouchableOpacity>
       <View style={styles.bottomLine} />
-      <DonutChart percentage={100} total={totalBudget} />{" "}
-      {/* Pass totalBudget */}
+      <DonutChart percentage={100} total={totalBudget} />
     </View>
   );
 };

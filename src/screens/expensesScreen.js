@@ -11,28 +11,37 @@ import {
 import Papa from "papaparse"; // Import PapaParse for CSV parsing
 import NextButtonWithDots from "../components/NextButtonWithDots";
 
+// ExpensesScreen allows the user to upload expenses via CSV or add them manually.
+// It saves and loads expenses from localStorage so data persists across sessions.
 const ExpensesScreen = ({ navigation }) => {
+  // State for the list of expenses and the new expense being added.
   const [expenses, setExpenses] = useState([]);
   const [newExpense, setNewExpense] = useState({
     date: "",
     store: "",
     amount: "",
   });
-  const fileInputRef = useRef(null); // Create a ref for the file input
+  // Ref for the hidden file input (for CSV upload)
+  const fileInputRef = useRef(null)
 
+  // On mount, load expenses from localStorage if available.
   useEffect(() => {
     const storedExpenses = JSON.parse(localStorage.getItem("expenses"));
-    if (storedExpenses) setExpenses(storedExpenses);
+    if (storedExpenses)
+      setExpenses(storedExpenses);
   }, []);
 
+  // Whenever expenses change, save them to localStorage.
   useEffect(() => {
     localStorage.setItem("expenses", JSON.stringify(expenses));
   }, [expenses]);
 
+  // Update the newExpense state as the user types in the form.
   const handleNewExpenseChange = (field, value) => {
     setNewExpense({ ...newExpense, [field]: value });
   };
 
+  // Add a new expense to the list and clear the form.
   const addExpense = () => {
     if (newExpense.date && newExpense.store && newExpense.amount) {
       setExpenses([
@@ -43,6 +52,7 @@ const ExpensesScreen = ({ navigation }) => {
     }
   };
 
+  // Handle CSV file upload and parsing.
   const handleCSVUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -83,6 +93,7 @@ const ExpensesScreen = ({ navigation }) => {
     }
   };
 
+  // The UI includes a pig icon, instructions, a bank login button, CSV upload, manual entry, and a next button.
   return (
     <ScrollView contentContainerStyle={styles.container}>
       {/* Pig Icon */}
@@ -90,18 +101,17 @@ const ExpensesScreen = ({ navigation }) => {
         source={require("../../assets/Pig/front_smile_transparent.png")}
         style={styles.pigIcon}
       />
-      {/* Current Expenses Section */}
+      {/* Instructions for the user */}
       <Text style={styles.sectionTitle}>
         Firstly, we need to get an idea of your expenses. By logging in with
         your bank, we are able to view your transactions and can help identify
         where and how you spend your money.
       </Text>
-      {/* Login to the Bank Section */}
+      {/* Bank login button (not implemented) */}
       <TouchableOpacity style={styles.bankButton} onPress={() => {}}>
         <Text style={styles.bankButtonText}>Login to the bank</Text>
       </TouchableOpacity>
-
-      {/* CSV Upload Button */}
+      {/* CSV Upload Button and hidden file input */}
       <TouchableOpacity
         style={styles.csvButton}
         onPress={() => fileInputRef.current.click()} // Trigger the file input
@@ -115,8 +125,7 @@ const ExpensesScreen = ({ navigation }) => {
         style={styles.csvInput} // Keep it hidden
         onChange={handleCSVUpload}
       />
-
-      {/* Add Expense Section */}
+      {/* Manual expense entry form */}
       <View style={styles.expensesContainer}>
         <Text style={styles.expenseTitle}>Add Expense</Text>
         <TextInput
@@ -142,7 +151,7 @@ const ExpensesScreen = ({ navigation }) => {
           <Text style={styles.addButtonText}>Add Expense</Text>
         </TouchableOpacity>
       </View>
-
+      {/* Next button to proceed to the next screen. */}
       <NextButtonWithDots
         navigation={navigation}
         nextScreen="MonthlyDisposableIncome"

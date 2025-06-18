@@ -15,7 +15,7 @@ import Popup from "../components/popup";
 import Papa from "papaparse";
 import ExpensesNavigation from "../components/expensesNavigation";
 
-// Category colors
+// Define a set of colors for categories, used for visual distinction in the UI.
 const categoryColors = [
   "#E97171", // Light Red
   "#FFE895", // Light Orange
@@ -26,12 +26,15 @@ const categoryColors = [
   "#FFB3E6", // Light Pink
 ];
 
-// Helper to get color based on index
+// Helper function to get a color for a category based on its index.
 const getCategoryColor = (index) => {
   return categoryColors[index % categoryColors.length];
 };
 
+// OverviewScreen shows a summary of the user's expenses and budget.
+// It allows filtering by category and visualizes spending progress.
 const OverviewScreen = ({ navigation }) => {
+  // State for the total budget, all expenses, and the new expense form.
   const [totalBudget, setTotalBudget] = useState(10000);
   const [expenses, setExpenses] = useState([]);
   const [newExpense, setNewExpense] = useState({
@@ -42,6 +45,10 @@ const OverviewScreen = ({ navigation }) => {
     recurring: false,
   });
 
+  // State for the currently selected category filter.
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
+  // Add a new expense to the list (implementation not shown here).
   const addExpense = () => {
     if (newExpense.date && newExpense.store && newExpense.amount) {
       setExpenses([
@@ -58,9 +65,7 @@ const OverviewScreen = ({ navigation }) => {
     }
   };
 
-  const [selectedCategory, setSelectedCategory] = useState("All");
-
-  // Load from localStorage on mount
+  // On mount, load expenses and budget from localStorage.
   useEffect(() => {
     const storedExpenses = JSON.parse(localStorage.getItem("expenses"));
     const storedBudget = JSON.parse(localStorage.getItem("totalBudget"));
@@ -93,16 +98,18 @@ const OverviewScreen = ({ navigation }) => {
     localStorage.setItem("totalBudget", JSON.stringify(totalBudget));
   }, [expenses, totalBudget]);
 
+  // Calculate the total amount spent.
   const totalSpent = expenses.reduce((sum, e) => sum + parseFloat(e.amount), 0);
-
+  // Calculate the percentage of the budget that has been spent.
   const progress = ((totalSpent / totalBudget) * 100).toFixed(1);
 
+  // Filter expenses by the selected category, or show all if "All" is selected.
   const filteredExpenses =
     selectedCategory === "All"
       ? expenses
       : expenses.filter((exp) => exp.category === selectedCategory);
 
-  // Get all unique categories dynamically
+  // Get all unique categories from the expenses, plus "Uncategorized".
   const categories = [
     ...Array.from(new Set(expenses.map((exp) => exp.category).filter(Boolean))),
     "Uncategorized",

@@ -9,11 +9,14 @@ import {
 import React, { useState, useEffect } from "react";
 import NextButtonWithDots from "../components/NextButtonWithDots";
 
+// ChoosePigScreen allows the user to select a pig and give it a name.
+// It saves the selected pig and name to localStorage for persistence.
 const ChoosePigScreen = ({ navigation }) => {
+  // State for the pig's name and which pig is selected.
   const [pigName, setPigName] = useState("");
   const [selectedPig, setSelectedPig] = useState(null); // Track the selected pig
 
-  // Load the pig's name and selected pig from localStorage on mount
+  // On mount, load the pig's name and selected pig from localStorage if available.
   useEffect(() => {
     const storedPigName = localStorage.getItem("pigName");
     const storedSelectedPig = localStorage.getItem("selectedPig");
@@ -25,18 +28,19 @@ const ChoosePigScreen = ({ navigation }) => {
     }
   }, []);
 
-  // Save the pig's name to localStorage whenever it changes
+  // When the user types a name, update state and save to localStorage.
   const handlePigNameChange = (name) => {
     setPigName(name);
     localStorage.setItem("pigName", name);
   };
 
-  // Save the selected pig to localStorage
+  // When the user selects a pig, update state and save to localStorage.
   const handlePigSelect = (index) => {
     setSelectedPig(index);
     localStorage.setItem("selectedPig", index);
   };
 
+  // The UI includes a title, pig selection, name input, and a next button.
   return (
     <View style={styles.container}>
       <View style={styles.content}>
@@ -52,6 +56,7 @@ const ChoosePigScreen = ({ navigation }) => {
           your challenges, you can ensure your pig stays happy. Watch your hard
           work pay off, as you watch your pig grow up!
         </Text>
+        {/* Render three pig options for the user to select from. */}
         <View style={styles.pigContainer}>
           {[1, 2, 3].map((_, index) => (
             <View key={index} style={styles.pigItem}>
@@ -78,6 +83,7 @@ const ChoosePigScreen = ({ navigation }) => {
             </View>
           ))}
         </View>
+        {/* Input for the user to name their pig. */}
         <Text style={styles.inputLabel}>
           What is the name of <Text style={styles.highlight}>your</Text> pig?
         </Text>
@@ -88,6 +94,7 @@ const ChoosePigScreen = ({ navigation }) => {
           onChangeText={handlePigNameChange} // Save the name to localStorage on change
         />
       </View>
+      {/* Next button to proceed to the ExpensesScreen. */}
       <NextButtonWithDots
         navigation={navigation}
         nextScreen="ExpensesScreen"

@@ -9,6 +9,8 @@ import {
 } from "react-native";
 import NavigationButtons from "../components/NavigationButtons";
 
+// ChallengeButton is a reusable component for each challenge category button.
+// It displays icons, text, and points, and changes color when clicked.
 const ChallengeButton = ({
   text,
   leftIconSource,
@@ -31,6 +33,7 @@ const ChallengeButton = ({
   </TouchableOpacity>
 );
 
+// Data for each challenge button (category, points, icons)
 const buttonData = [
   {
     text: "Groceries",
@@ -64,18 +67,24 @@ const buttonData = [
   },
 ];
 
+// PigChallengeScreen allows the user to select challenge categories and accept a challenge.
+// The user earns BaconBucks for each selected category and cannot change the challenge after accepting.
 const PigChallengeScreen = () => {
+  // State to track which challenge buttons are clicked
   const [clickedButtons, setClickedButtons] = useState(
     Array(buttonData.length).fill(false)
   );
-  const [isChallengeAccepted, setIsChallengeAccepted] = useState(false); // New state
+  // State to track if the challenge has been accepted
+  const [isChallengeAccepted, setIsChallengeAccepted] = useState(false);
 
+  // Handle clicking a challenge button (toggle selection)
   const handleButtonPress = (index) => {
     const updatedClickedButtons = [...clickedButtons];
     updatedClickedButtons[index] = !updatedClickedButtons[index];
     setClickedButtons(updatedClickedButtons);
   };
 
+  // Calculate total BaconBucks earned for selected categories
   const calculateBaconBucks = () => {
     return buttonData.reduce((total, button, index) => {
       if (clickedButtons[index]) {
@@ -86,11 +95,13 @@ const PigChallengeScreen = () => {
     }, 0);
   };
 
+  // Handle accepting the challenge (lock in selection)
   const handleAcceptChallenge = () => {
     setIsChallengeAccepted(true); // Mark challenge as accepted
     alert("Challenge has now been accepted!");
   };
 
+  // The UI includes navigation, instructions, challenge buttons, and accept button.
   return (
     <View style={styles.container}>
       <NavigationButtons currentScreen="PigChallengeScreen" />
@@ -133,6 +144,7 @@ const PigChallengeScreen = () => {
           </ScrollView>
         )}
       </View>
+      {/* Show accept button and summary if challenge not yet accepted */}
       {!isChallengeAccepted && (
         <>
           <Text style={styles.textExplanation2}>
